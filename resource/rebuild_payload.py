@@ -52,9 +52,10 @@ import bundle8  # noqa: E402
 
 GAME = Path(r"D:\Steam\steamapps\common\Warhammer 40,000 DARKTIDE")
 DXC = Path(os.environ.get("RB_DXC", WORKSPACE / "tools/dxc/bin/x64"))
-MATERIAL_VERSIONS = {61, 62}
-SHADER_VERSION = 43
-PARTICLE_VERSION = 102
+MATERIAL_VERSIONS = {61, 62, 68}
+SHADER_VERSIONS = {43, 45}
+# Particle version -> (light visualizer size, its ColorGraph offset); 1.14.0 dropped 4 bytes before the graph.
+PARTICLE_LIGHTS = {102: (692, 352), 108: (688, 348)}
 EXPLOSION = "bundle/98bb14b1d247a0c8"
 GROUND = "bundle/b224998193576995"
 CUSTOM = "content/fx/materials/rainbow_barrels/"
@@ -268,7 +269,7 @@ def material_stream(records, name, stock_root):
 # ---- Particles ----
 
 def profile(data):
-    need(len(data) >= 82 and struct.unpack_from("<I", data, 38)[0] == PARTICLE_VERSION,
+    need(len(data) >= 82 and struct.unpack_from("<I", data, 38)[0] in PARTICLE_LIGHTS,
          "particle version changed")
     body = data[38:]
     variables, count = struct.unpack_from("<II", body, 36)
@@ -323,14 +324,15 @@ def rgb(hue):
 def light_graphs(source):
     """The type-1 light clouds' ColorGraphs: [(absolute RGB offset, key count)]."""
     found = []
+    size, at = PARTICLE_LIGHTS[struct.unpack_from("<I", source, 38)[0]]
     for row in profile(source):
         if row["type"] != 1:
             continue
-        need(row["visualizer_size"] == 692, f"light visualizer of cloud {row['index']} changed size")
+        need(row["visualizer_size"] == size, f"light visualizer of cloud {row['index']} changed size")
         start = row["visualizer"]
-        graphs = color_graphs(source[start:start + 692])
-        need(len(graphs) == 1 and graphs[0]["offset"] == 352, f"light ColorGraph of cloud {row['index']} moved")
-        found.append({"cloud": row["index"], "rgb": start + 352 + 44, "keys": graphs[0]["keys"],
+        graphs = color_graphs(source[start:start + size])
+        need(len(graphs) == 1 and graphs[0]["offset"] == at, f"light ColorGraph of cloud {row['index']} moved")
+        found.append({"cloud": row["index"], "rgb": start + at + 44, "keys": graphs[0]["keys"],
                       "mode": graphs[0]["mode"]})
     need(len(found) == 2, f"expected two light clouds, found {len(found)}")
     return found
@@ -488,7 +490,7 @@ def registration(data, offset, full):
             used = max(r[3] + max(1, r[1]) * r[4] for r in rows)
             need(not any(r[2] == HASH32 for r in rows), "material buffer already has the hue")
             if full:
-                need(i == 3 and size == used == offset, "full material buffer layout changed")
+                need(size == used == offset, "full material buffer layout changed")
                 need(allocation == max(o + s for _, s, o in buffers if o > 0 and s < 1024),
                      "buffer allocation extent")
                 rows.append((0, 0, HASH32, offset, 4))
@@ -581,7 +583,7 @@ def shader_layout(data, oodle):
     shader = data[so:so + ss]
     head = struct.unpack_from("<12I", shader)
     start, group_size, device, device_size = head[8:12]
-    need(head[0] == SHADER_VERSION, f"shader version {head[0]} is new; check the format before adding it")
+    need(head[0] in SHADER_VERSIONS, f"shader version {head[0]} is new; check the format before adding it")
     need(48 <= start < start + group_size <= device < device + device_size <= head[5] <= len(shader),
          "shader section bounds")
     gap = shader[start + group_size:device]

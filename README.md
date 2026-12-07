@@ -11,7 +11,7 @@ Gameplay damage, sound, networking and unrelated liquid fire are unchanged.
 ## Requirements
 
 - Darktide Mod Loader (DML) and Darktide Mod Framework (DMF), Windows x64.
-- Darktide 1.13 (built from its game files). The two original bundles
+- Darktide 1.14 (built from its game files). The two original bundles
   must match the stock SHA-256 hashes the mod pins. When a game update changes
   either bundle, the corresponding redirect is skipped until the mod is updated.
 

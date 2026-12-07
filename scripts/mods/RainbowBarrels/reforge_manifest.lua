@@ -2,8 +2,8 @@
 return {
 	schema = 1,
 	redirects = {
-		{ stock = "bundle/98bb14b1d247a0c8", file = "payload/bundles/98bb14b1d247a0c8", sha256 = "9086f577b55278286bc5cd72de529300d61ba15d2612ad66a1cbe8b272d4da48" },
-		{ stock = "bundle/b224998193576995", file = "payload/bundles/b224998193576995", sha256 = "775762aae54cfd5313856f8b097e2527774600e92df896d375e4af6b8916376d" },
+		{ stock = "bundle/98bb14b1d247a0c8", file = "payload/bundles/98bb14b1d247a0c8", sha256 = "41a1bcbf5aed60577057e268470696d3280a26e137e0e85d5d0c45a23f2bf192" },
+		{ stock = "bundle/b224998193576995", file = "payload/bundles/b224998193576995", sha256 = "becfe238fa35d48be3ae00477f231967e811caec8e4653dd19b48dac7f001b42" },
 		{ stock = "bundle/data/rb/0035dd567315d040", file = "payload/materials/0035dd567315d040", virtual = true },
 		{ stock = "bundle/data/rb/0069afb247345647", file = "payload/materials/0069afb247345647", virtual = true },
 		{ stock = "bundle/data/rb/007135cf24afa46a", file = "payload/materials/007135cf24afa46a", virtual = true },

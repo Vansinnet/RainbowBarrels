@@ -2,7 +2,7 @@
 
 ## Rebuilding the payload after a game update — 2026-10-27
 
-Status 2026-12-07, Dauntless patch (game build 27094492): `reforge verify` matches 1,098 of 1,100 (the two pinned bundles changed), and `rebuild_payload.py --out` stops at "particle version changed". Not rebuilt yet (the user deferred the format work).
+Darktide 1.14.0 (Dauntless patch, game build 27094492, 2026-12-07): material format 68, shader format 45 and particle version 108. Particle bodies lost 4 bytes ahead of the light ColorGraph (visualizer 688 bytes, graph at 348), and every material's `c_material_exports` buffer moved from slot 3 to slot 4, so the full buffer is now found by its anchor variable instead of its slot. `rebuild_payload.py` rebuilt both bundles and all 1,098 materials (a second, independent run is byte-identical); `reforge verify`: 1,100 of 1,100. Not seen in game yet.
 
 The authoring scripts below were pinned to build `24735202` and imported modules that no
 longer exist (`decode`, `investigate`, `parse_materials` under `docs/analysis-*`), so 62 of
@@ -24,7 +24,7 @@ colour-writing pixel program is rewritten (final RGB becomes max(r, g, b) times 
 read from the buffer), recompiled with DXC (tools/dxc, v1.9.2609) and checked: unchanged
 signature chunks, a no-op rebuild that disassembles to the stock function, and the hue field in
 the readback reflection. Particles get 360 clones per effect (renamed clouds, custom materials,
-type-1 light ColorGraphs at visualizer offset 352, the filled fire's type-2 floor ColorGraph at
+type-1 light ColorGraphs at visualizer offset 352, 348 from particle version 108, the filled fire's type-2 floor ColorGraph at
 480), ground materials 360 per-hue copies. It stops on a new material or shader version, a
 moved curve, a changed program pattern or a no-op mismatch. A report is written to
 `analysis/rebuild-<input hashes>/report.json`; `--stock <folder laid out like the game> --out

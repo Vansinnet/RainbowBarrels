@@ -2,6 +2,8 @@
 
 ## Rebuilding the payload after a game update — 2026-10-27
 
+Status 2026-12-07, Dauntless patch (game build 27094492): `reforge verify` matches 1,098 of 1,100 (the two pinned bundles changed), and `rebuild_payload.py --out` stops at "particle version changed". Not rebuilt yet (the user deferred the format work).
+
 The authoring scripts below were pinned to build `24735202` and imported modules that no
 longer exist (`decode`, `investigate`, `parse_materials` under `docs/analysis-*`), so 62 of
 them could not run. `resource/rebuild_payload.py` replaces the whole chain with one rerunnable

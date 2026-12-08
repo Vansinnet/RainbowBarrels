@@ -63,6 +63,11 @@ resource paths and select different effects in their hooks; both use Reforge
 and share one copy of it. RainbowBarrels replaces no file that Polychromatic
 replaces, so the two can be installed together.
 
+Version 1.2.3 rebuilds all 1,100 files for Darktide 1.14 (new material, shader
+and particle formats). Tested on Darktide 1.14.1 in the hub: all 1,100 files
+served, and the coloured ground fire drew in the chosen hue; barrel explosions
+in a mission were not retested.
+
 Version 1.2.2 ships Reforge library 3, which serves replaced game files as
 soon as the mod loads. Tested on Darktide 1.13.0 at startup: all 1,100 files
 served; missions were not retested.
